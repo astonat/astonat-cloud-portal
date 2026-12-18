@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTONAT.CLOUD — Command Menu</title>
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="theme-color" content="#070506" />
+  <style>
+    :root {
+      --bg: #070506;
+      --card-bg: rgba(14, 10, 11, 0.72);
+      --card-hover: rgba(26, 14, 16, 0.88);
+      --border: rgba(220, 38, 38, 0.25);
+      --border-hover: rgba(239, 68, 68, 0.65);
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.35);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --online: #22c55e;
+      --offline: #737373;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(7, 5, 6, 0.12) 0%, rgba(7, 5, 6, 0.55) 48%, rgba(7, 5, 6, 0.92) 100%),
+        url("/backdrop.jpg");
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1.5rem 2.5rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-spacer {
+      min-height: clamp(180px, 26vh, 280px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(14, 10, 11, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .status-pill strong { color: var(--text); font-weight: 600; }
+
+    .install-btn {
+      display: none;
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-box {
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 650;
+      margin-top: 0.2rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.6rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(14, 10, 11, 0.78);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      backdrop-filter: blur(12px);
+    }
+    .search-input:focus { border-color: var(--border-hover); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--offline);
+      flex-shrink: 0;
+    }
+    .dot.online {
+      background: var(--online);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--border-hover);
+      box-shadow: 0 10px 28px -8px var(--accent-glow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #737373;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 0.5rem;
+    }
+
+    .card-host {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #d4d4d4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .start-btn {
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.2);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .start-btn:hover { background: rgba(239, 68, 68, 0.38); }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(14, 10, 11, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      line-height: 1.5;
+    }
+    .note strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #737373;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="hero-spacer">
+      <div class="status-pill">
+        <span class="dot online"></span>
+        <span>Signed in via <strong>Google OAuth</strong> · <strong>portal.astonat.cloud</strong></span>
+      </div>
+      <div class="hero-actions">
+        <button id="install-btn" class="status-pill install-btn" type="button">+ Install App</button>
+        <a class="status-pill" href="https://astonat.cloud">← Public Splash</a>
+      </div>
+    </div>
+
+    <div class="telemetry-bar">
+      <div class="stat-box">
+        <div class="stat-label">Workstation</div>
+        <div class="stat-val" id="stat-host">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="stat-cpu-label">CPU Usage</div>
+        <div class="stat-val" id="stat-cpu">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="stat-gpu-label">GPU / VRAM</div>
+        <div class="stat-val" id="stat-gpu">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Memory (RAM)</div>
+        <div class="stat-val" id="stat-ram">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">C:\ Free Space</div>
+        <div class="stat-val" id="stat-disk">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Uptime</div>
+        <div class="stat-val" id="stat-uptime">—</div>
+      </div>
+    </div>
+
+    <div class="stat-box" style="margin-bottom: 1.25rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+        <div class="stat-label">Connection Monitor (Router 192.168.0.1 vs Internet 1.1.1.1)</div>
+        <div id="net-live" style="font-size:0.8rem;color:#d4d4d4;">Checking...</div>
+      </div>
+      <div id="net-drops" style="font-size:0.78rem;color:var(--muted);line-height:1.5;">
+        No drops recorded since server start. (If internet is out, view locally at <code>http://127.0.0.1:8888/portal</code>)
+      </div>
+    </div>
+
+    <div class="section-title">AntiGravity Tray &amp; Service Toggles</div>
+    <div class="stat-box" style="margin-bottom: 1.5rem;">
+      <div id="tray-controls" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--muted);">Connecting to AntiGravityTray (port 8787)...</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="filter-input" class="search-input" type="search" placeholder="Filter apps (e.g. leakbot, files, copilot, media)..." />
+      <span class="status-pill" id="online-count">Checking services...</span>
+    </div>
+
+    <div class="section-title">Core Workstation &amp; AI</div>
+    <div class="grid" id="core-grid"></div>
+
+    <div class="section-title">Media, Files &amp; Streaming</div>
+    <div class="grid" id="media-grid"></div>
+
+    <div class="note">
+      <strong>Note on Sunshine / Artemis:</strong> The <strong>Sunshine Web Admin UI</strong> routes cleanly through <code>sunshine.astonat.cloud</code>. For low-latency <strong>Artemis</strong> video/UDP game streaming away from home, keep Tailscale or direct UDP port forwarding (<code>47984–48010</code>) enabled, since Cloudflare Tunnel proxies HTTP/TCP only.
+    </div>
+  </main>
+
+  <footer>ASTONAT.CLOUD · Private Command Menu</footer>
+
+  <script>
+    const APPS = [
+      {
+        group: "core",
+        name: "Antigravity Remote",
+        url: "https://antigravity.google.com",
+        host: "antigravity.google.com",
+        badge: "Remote Control",
+        port: null,
+        desc: "Drive your home Antigravity App & CLI sessions from any browser or phone."
+      },
+      {
+        group: "core",
+        name: "LeakBot",
+        url: "https://leakbot.astonat.cloud",
+        host: "leakbot.astonat.cloud",
+        badge: "Port 48920",
+        port: 48920,
+        desc: "LeakBot dashboard and monitoring interface running on your workstation."
+      },
+      {
+        group: "core",
+        name: "Support Copilot",
+        url: "https://copilot.astonat.cloud",
+        host: "copilot.astonat.cloud",
+        badge: "Port 8765",
+        port: 8765,
+        launchKey: "copilot",
+        desc: "Support Copilot PC Bridge running on your workstation."
+      },
+      {
+        group: "core",
+        name: "DeckVault",
+        url: "https://deckvault.astonat.cloud",
+        host: "deckvault.astonat.cloud",
+        badge: "Port 48720",
+        port: 48720,
+        launchKey: "deckvault",
+        desc: "DeckVault local server and dashboard."
+      },
+      {
+        group: "media",
+        name: "File Browser",
+        url: "https://files.astonat.cloud",
+        host: "files.astonat.cloud",
+        badge: "Port 8085",
+        port: 8085,
+        desc: "Browse, upload, and download files directly from your PC."
+      },
+      {
+        group: "media",
+        name: "Sunshine Admin",
+        url: "https://sunshine.astonat.cloud",
+        host: "sunshine.astonat.cloud",
+        badge: "Port 47990",
+        port: 47990,
+        desc: "Manage Sunshine host settings, paired Artemis clients, and apps."
+      },
+      {
+        group: "media",
+        name: "Jellyfin",
+        url: "https://media.astonat.cloud",
+        host: "media.astonat.cloud",
+        badge: "Port 8096",
+        port: 8096,
+        desc: "Stream your personal media library anywhere."
+      },
+      {
+        group: "media",
+        name: "Syncthing",
+        url: "https://sync.astonat.cloud",
+        host: "sync.astonat.cloud",
+        badge: "Port 8384",
+        port: 8384,
+        desc: "Monitor and manage folder synchronization across devices."
+      },
+      {
+        group: "media",
+        name: "Cameras (go2rtc)",
+        url: "https://cams.astonat.cloud",
+        host: "cams.astonat.cloud",
+        badge: "Port 1984",
+        port: 1984,
+        desc: "Live camera feeds and stream bridge."
+      }
+    ];
+
+    let lastStatus = {};
+    let filterText = "";
+
+    async function launchService(key, btn) {
+      btn.disabled = true;
+      btn.textContent = "Starting...";
+      try {
+        await fetch(`/api/launch/${key}`, { method: "POST" });
+        setTimeout(refreshAll, 2000);
+      } catch (e) {
+        btn.textContent = "Failed";
+      }
+    }
+
+    function renderCards() {
+      const coreGrid = document.getElementById("core-grid");
+      const mediaGrid = document.getElementById("media-grid");
+      coreGrid.innerHTML = "";
+      mediaGrid.innerHTML = "";
+
+      const q = filterText.trim().toLowerCase();
+      let onlineCount = 0;
+      let localTotal = 0;
+
+      for (const app of APPS) {
+        if (app.port !== null) {
+          localTotal++;
+          if (lastStatus[app.port]) onlineCount++;
+        }
+        if (q && !`${app.name} ${app.host} ${app.desc}`.toLowerCase().includes(q)) {
+          continue;
+        }
+        const isOnline = app.port === null ? true : Boolean(lastStatus[app.port]);
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = app.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-title">${app.name}</div>
+              <span class="badge">${app.badge}</span>
+            </div>
+            <p class="card-desc" style="margin-top:0.5rem;">${app.desc}</p>
+          </div>
+          <div class="card-foot">
+            <span class="card-host">${app.host}</span>
+            <span class="status-slot" style="display:inline-flex;align-items:center;gap:0.4rem;">
+              <span class="dot ${isOnline ? "online" : ""}"></span>
+              ${app.port === null ? "External" : (isOnline ? "Online" : "Offline")}
+            </span>
+          </div>
+        `;
+        if (!isOnline && app.launchKey) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "start-btn";
+          btn.textContent = "Start";
+          btn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            launchService(app.launchKey, btn);
+          });
+          card.querySelector(".status-slot").appendChild(btn);
+        }
+        (app.group === "core" ? coreGrid : mediaGrid).appendChild(card);
+      }
+
+      document.getElementById("online-count").innerHTML =
+        `<span class="dot ${onlineCount > 0 ? "online" : ""}"></span><strong>${onlineCount}/${localTotal}</strong> local services online`;
+    }
+
+    async function trayPost(path, payload = {}) {
+      try {
+        await fetch(`/api/tray/${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        setTimeout(refreshAll, 500);
+      } catch (e) {}
+    }
+
+    function renderTrayControls(tray) {
+      const box = document.getElementById("tray-controls");
+      if (!tray || !tray.services) {
+        box.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">AntiGravityTray (port 8787) is offline.</span>`;
+        return;
+      }
+      const pills = [];
+      const gmOn = Boolean(tray.gaming_mode);
+      pills.push(
+        `<button type="button" class="status-pill" onclick="trayPost('gaming_mode', {enabled: ${!gmOn}})" style="border-color:${gmOn ? 'rgba(34,197,94,0.6)' : 'var(--border)'}">
+          <span class="dot ${gmOn ? 'online' : ''}"></span><strong>Gaming Mode</strong>
+        </button>`
+      );
+      pills.push(
+        `<button type="button" class="status-pill" onclick="trayPost('control/mute')"><strong>Toggle Mute</strong></button>`
+      );
+      for (const [name, on] of Object.entries(tray.services)) {
+        pills.push(
+          `<button type="button" class="status-pill" onclick="trayPost('service/toggle', {key: '${name}'})" style="border-color:${on ? 'rgba(34,197,94,0.45)' : 'var(--border)'}">
+            <span class="dot ${on ? 'online' : ''}"></span>${name}
+          </button>`
+        );
+      }
+      box.innerHTML = pills.join("");
+    }
+
+    async function refreshAll() {
+      try {
+        const [sRes, sysRes, netRes, trayRes] = await Promise.all([
+          fetch("/api/status"),
+          fetch("/api/system"),
+          fetch("/api/network"),
+          fetch("/api/tray/status")
+        ]);
+        if (sRes.ok) {
+          lastStatus = await sRes.json();
+        } else {
+          lastStatus = {};
+        }
+        if (trayRes.ok) {
+          renderTrayControls(await trayRes.json());
+        } else {
+          renderTrayControls(null);
+        }
+        if (sysRes.ok) {
+          const sys = await sysRes.json();
+          document.getElementById("stat-host").textContent = sys.hostname || "—";
+          if (sys.cpu_name) {
+            document.getElementById("stat-cpu-label").textContent = sys.cpu_name.replace("(R)", "").replace("(TM)", "").replace("CPU", "").trim();
+          }
+          document.getElementById("stat-cpu").textContent = sys.cpu_pct !== null && sys.cpu_pct !== undefined ? `${sys.cpu_pct}%` : "—";
+          if (sys.gpu_name) {
+            document.getElementById("stat-gpu-label").textContent = sys.gpu_name.replace("NVIDIA GeForce ", "");
+            document.getElementById("stat-gpu").textContent = `${sys.gpu_pct}% · ${sys.vram_used_gb}/${sys.vram_total_gb} GB`;
+          } else {
+            document.getElementById("stat-gpu").textContent = "No NVIDIA GPU";
+          }
+          document.getElementById("stat-ram").textContent = `${sys.ram_used_gb} / ${sys.ram_total_gb} GB (${sys.ram_pct}%)`;
+          document.getElementById("stat-disk").textContent = `${sys.disk_free_gb} / ${sys.disk_total_gb} GB`;
+          document.getElementById("stat-uptime").textContent = sys.uptime || "—";
+        } else {
+          document.getElementById("stat-host").textContent = "PC Offline";
+          document.getElementById("stat-cpu").textContent = "—";
+          document.getElementById("stat-gpu").textContent = "—";
+          document.getElementById("stat-ram").textContent = "—";
+          document.getElementById("stat-disk").textContent = "—";
+          document.getElementById("stat-uptime").textContent = "Offline";
+        }
+        if (netRes.ok) {
+          const net = await netRes.json();
+          const rStr = net.router_ok ? `Router: ${net.router_ms ?? "<1"}ms` : "Router: DOWN";
+          const iStr = net.internet_ok ? `Internet: ${net.internet_ms ?? "<1"}ms` : "Internet: DOWN";
+          document.getElementById("net-live").textContent = `${rStr} · ${iStr} (${net.last_check || "—"})`;
+          const dropsEl = document.getElementById("net-drops");
+          if (net.drops && net.drops.length > 0) {
+            dropsEl.innerHTML = net.drops.slice(0, 5).map(d =>
+              `<div>• <strong>${d.start}</strong> (${d.duration_s}s) — ${d.cause}</div>`
+            ).join("");
+          } else {
+            dropsEl.innerHTML = `No drops recorded since server start. (Viewable offline at <code>http://127.0.0.1:8888/portal</code>)`;
+          }
+        } else {
+          document.getElementById("net-live").textContent = "Workstation Offline (Cloud Portal Active)";
+        }
+      } catch (e) {}
+      renderCards();
+    }
+
+    document.getElementById("filter-input").addEventListener("input", (e) => {
+      filterText = e.target.value;
+      renderCards();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("install-btn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-flex";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    refreshAll();
+    setInterval(refreshAll, 10000);
+  </script>
+</body>
+</html>

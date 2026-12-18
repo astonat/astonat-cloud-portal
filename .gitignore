@@ -1,0 +1,4 @@
+connection_drops.log
+__pycache__/
+*.pyc
+.wrangler/
